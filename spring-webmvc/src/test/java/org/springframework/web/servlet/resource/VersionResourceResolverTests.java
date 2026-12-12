@@ -107,6 +107,21 @@ class VersionResourceResolverTests {
 	}
 
 	@Test
+	void resolveResourceIgnoresInvalidPathAfterVersionRemoved() {
+		String versionFile = "../../secret-version.css";
+		String version = "version";
+		String file = "../../secret.css";
+		given(this.chain.resolveResource(null, versionFile, this.locations)).willReturn(null);
+		given(this.versionStrategy.extractVersion(versionFile)).willReturn(version);
+		given(this.versionStrategy.removeVersion(versionFile, version)).willReturn(file);
+
+		this.resolver.setStrategyMap(Collections.singletonMap("/**", this.versionStrategy));
+		Resource actual = this.resolver.resolveResourceInternal(null, versionFile, this.locations, this.chain);
+		assertThat(actual).isNull();
+		verify(this.chain, never()).resolveResource(null, file, this.locations);
+	}
+
+	@Test
 	void resolveResourceVersionDoesNotMatch() {
 		String versionFile = "bar-version.css";
 		String version = "version";
